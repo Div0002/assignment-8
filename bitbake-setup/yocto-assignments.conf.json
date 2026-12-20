@@ -6,21 +6,21 @@
             "git-remote": {
                 "uri": "https://git.openembedded.org/bitbake",
                 "branch": "2.18",
-                "rev": "2.18"
+                "rev": "6e260eb6ab1631607ea414d9ff8ede1155faa5d9"
             }
         },
         "openembedded-core": {
             "git-remote": {
                 "uri": "https://git.openembedded.org/openembedded-core",
                 "branch": "wrynose",
-                "rev": "wrynose"
+                "rev": "1dc4b90903b014a610c753ce0cc65b343a17796b"
             }
         },
         "meta-yocto": {
             "git-remote": {
                 "uri": "https://git.yoctoproject.org/meta-yocto",
                 "branch": "wrynose",
-                "rev": "wrynose"
+                "rev": "e941c69844c28fc40c4f149251f7281207525abe"
             }
         }
     },
@@ -46,7 +46,9 @@
                 ],
                 "bb-env-passthrough-additions": [
                     "SSTATE_DIR",
-                    "DL_DIR"
+                    "DL_DIR",
+                    "BB_NUMBER_THREADS",
+                    "PARALLEL_MAKE"
                 ]
             }
         ]

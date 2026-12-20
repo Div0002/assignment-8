@@ -4,18 +4,18 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 
 # TODO: Set this  with the path to your assignments rep.  Use ssh protocol and see lecture notes
 # about how to setup ssh-agent for passwordless access
-SRC_URI = "git://git@github.com/Div0002/assignment-4.git;protocol=ssh;branch=main"
+SRC_URI = "git://github.com/Div0002/assignment-4.git;protocol=https;branch=main"
 
 PV = "1.0+git${SRCPV}"
 
-SRCREV = "edfb6ec7840c97c5ccd7ebd7b63723d6ab7d23f1"
+SRCREV = "e25c42dbf9a06f51447b3288acad1c14e3eb804d"
 
 S = "${UNPACKDIR}/aesd-assignments-1.0+git/server"
 
 inherit update-rc.d
 
 INITSCRIPT_NAME = "aesdsocket"
-INITSCRIPT_PARAMS = "defaults 99"
+INITSCRIPT_PARAMS = "start 99 2 3 4 5 . stop 01 0 1 6 ."
 
 FILES:${PN} += "${bindir}/aesdsocket"
 FILES:${PN} += "${sysconfdir}/init.d/aesdsocket"
@@ -30,7 +30,8 @@ do_compile () {
     oe_runmake \
         CC="${CC}" \
         CFLAGS="${CFLAGS}" \
-        LDFLAGS="${LDFLAGS} -pthread -lrt"
+        LDFLAGS="${LDFLAGS} -pthread -lrt" \
+        USE_AESD_CHAR_DEVICE=1
 }
 
 do_install () {

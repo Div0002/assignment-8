@@ -26,3 +26,6 @@ install_aesd_ssh_key() {
         ${THISDIR}/files/aeld_id_rsa_nopassphrase.pub \
         ${IMAGE_ROOTFS}/home/root/.ssh/authorized_keys
 }
+
+# Assignment 8: AESD character device driver
+IMAGE_INSTALL:append = " aesdchar kernel-module-aesdchar"

@@ -1,0 +1,30 @@
+#!/bin/sh
+
+case "$1" in
+    start)
+        echo "Starting AESD character driver"
+
+        if [ -d /sys/module/aesdchar ] && [ -c /dev/aesdchar ]; then
+            exit 0
+        fi
+
+        /usr/bin/aesdchar_load
+        ;;
+
+    stop)
+        echo "Stopping AESD character driver"
+
+        if [ -d /sys/module/aesdchar ]; then
+            /usr/bin/aesdchar_unload
+        fi
+        ;;
+
+    restart)
+        "$0" stop && "$0" start
+        ;;
+
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac

@@ -1,70 +1,69 @@
 name: assignment-test
+
 on:
-    push:
-        tags-ignore:
-            - '*'
-        branches:
-            - '*'
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
 jobs:
-      full-test:
-        runs-on: self-hosted
-        steps:
-          - uses: actions/checkout@v7
-            with:
-              clean: false
-              submodules: 'recursive'
-            env:
-            # This forces Git to accept the parent repository and all submodules as safe,
-            # overriding the temporary HOME sandbox behavior.
-              GIT_CONFIG_COUNT: 2
-              GIT_CONFIG_KEY_0: safe.directory
-              GIT_CONFIG_VALUE_0: '${{ github.workspace }}'
-              GIT_CONFIG_KEY_1: safe.directory
-              GIT_CONFIG_VALUE_1: '${{ github.workspace }}/*'
-          # Only needed for private repositories, remove this step and the cleanup
-          # step below when using https with public repositories
-          - uses: ./.github/actions/ssh-key
-            with:
-              ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-          - name: Run build
-            timeout-minutes: 600
-            run: |
-              docker_args=()
+  full-test:
+    runs-on: [self-hosted, linux, x64, assignment8]
 
-              if [[ -n "${DL_DIR:-}" ]]; then
-                echo "Using DL_DIR=${DL_DIR}"
-                docker_args+=(
-                  -e "DL_DIR=${DL_DIR}"
-                  -v "${DL_DIR}:${DL_DIR}"
-                )
-              fi
+    env:
+      DL_DIR: /mnt/yocto-storage/yocto-assignment7-downloads
+      SSTATE_DIR: /mnt/yocto-storage/yocto-assignment7-sstate
+      BB_NUMBER_THREADS: "8"
+      PARALLEL_MAKE: "-j 8"
 
-              if [[ -n "${SSTATE_DIR:-}" ]]; then
-                echo "Using SSTATE_DIR=${SSTATE_DIR}"
-                docker_args+=(
-                  -e "SSTATE_DIR=${SSTATE_DIR}"
-                  -v "${SSTATE_DIR}:${SSTATE_DIR}"
-                )
-              fi
+    steps:
+      - name: Verify storage
+        run: |
+          mountpoint -q /mnt/yocto-storage
+          test -d "$DL_DIR"
+          test -d "$SSTATE_DIR"
+          df -h /mnt/yocto-storage
 
-              docker run --rm \
-                 "${docker_args[@]}" \
-                 ${SSH_DOCKER_ARGS:-} \
-                 -v ${GITHUB_WORKSPACE}:${GITHUB_WORKSPACE} \
-                 cuaesd/aesd-autotest:26-assignment6-yocto \
-                 --workdir=${GITHUB_WORKSPACE} \
-                 ./build.sh
-          - uses: ./.github/actions/ssh-key
-            if: always()
-            with:
-              cleanup: 'true'
-          - name: Run full test
-            timeout-minutes: 15
-            run: |
-              # The build already completed in the previous step, only validate here
-              docker run --rm \
-                 -e SKIP_BUILD=1 \
-                 -v ${GITHUB_WORKSPACE}:${GITHUB_WORKSPACE} \
-                 cuaesd/aesd-autotest:26-assignment6-yocto \
-                 --workdir=${GITHUB_WORKSPACE} \
-                 ./full-test.sh
+      - uses: actions/checkout@v7
+        with:
+          clean: false
+          submodules: recursive
+          persist-credentials: false
+        env:
+          GIT_CONFIG_COUNT: 2
+          GIT_CONFIG_KEY_0: safe.directory
+          GIT_CONFIG_VALUE_0: '${{ github.workspace }}'
+          GIT_CONFIG_KEY_1: safe.directory
+          GIT_CONFIG_VALUE_1: '${{ github.workspace }}/*'
+
+      - name: Run build
+        timeout-minutes: 600
+        run: |
+          docker run --rm \
+            -e DL_DIR \
+            -e SSTATE_DIR \
+            -e BB_NUMBER_THREADS \
+            -e PARALLEL_MAKE \
+            -v "$DL_DIR:$DL_DIR" \
+            -v "$SSTATE_DIR:$SSTATE_DIR" \
+            -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
+            cuaesd/aesd-autotest:26-assignment6-yocto \
+            --workdir="$GITHUB_WORKSPACE" \
+            ./build.sh
+
+      - name: Run full test
+        timeout-minutes: 15
+        run: |
+          docker run --rm \
+            -e SKIP_BUILD=1 \
+            -e DO_VALIDATE=1 \
+            -e DL_DIR \
+            -e SSTATE_DIR \
+            -v "$DL_DIR:$DL_DIR" \
+            -v "$SSTATE_DIR:$SSTATE_DIR" \
+            -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
+            cuaesd/aesd-autotest:26-assignment6-yocto \
+            --workdir="$GITHUB_WORKSPACE" \
+            ./full-test.sh
