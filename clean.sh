@@ -8,7 +8,11 @@ INIT_ENV_SCRIPT="${SCRIPT_DIR}/bitbake-builds/yocto-assignments-wrynose/build/in
 
 case "${SCRIPT_DIR}" in
     /mnt/yocto-storage/*)
-        mountpoint -q /mnt/yocto-storage || exit 1
+        if ! mountpoint -q /mnt/yocto-storage &&
+           ! mountpoint -q "${SCRIPT_DIR}"; then
+            echo "ERROR: Yocto storage or workspace is not mounted."
+            exit 1
+        fi
         ;;
 esac
 
