@@ -5,6 +5,9 @@ CORE_IMAGE_EXTRA_INSTALL += "openssh"
 
 inherit extrausers
 
+# Default password required by the AESD automated tests
+PASSWD = "\$6\$aesdassign8\$IZ9SOz3RXlYjOTaKfAIGH0TZoXKuT.IOoa0APr0opL6RpvCcBCkpJKnCvhUaOsNkWUEJ2bMn4.TPN068hKXfc0"
+
 EXTRA_USERS_PARAMS = "usermod -p '${PASSWD}' root;"
 
 EXTRA_IMAGE_FEATURES:append = " allow-root-login"
